@@ -82,9 +82,9 @@ class FlyTypeTests(unittest.TestCase):
         c, _ = clean("63178")                       # Gnarly Beast, tag 'bass-bug'
         self.assertEqual(c.fly_type, "Topwater")
 
-    def test_terrestrial_only_falls_back_to_dry(self):
+    def test_terrestrial_only_is_terrestrial(self):
         c, rows = clean("63154")                    # Grasshopper vatiation, tag 'terrestrial'
-        self.assertEqual(c.fly_type, "Dry")
+        self.assertEqual(c.fly_type, "Terrestrial")
         self.assertEqual(c.imitations, ["Terrestrial"])
         self.assertFalse(review(rows, "tag"))
 
@@ -116,9 +116,52 @@ class FlyTypeTests(unittest.TestCase):
         self.assertEqual(c.fly_type, "Foam")
         # a type from anything else wins: foam bodies on these stay as they were
         self.assertEqual(clean("63178")[0].fly_type, "Topwater")   # Gnarly Beast, bass-bug tag
-        self.assertEqual(clean("63154")[0].fly_type, "Dry")        # grasshopper, terrestrial tag
+        self.assertEqual(clean("63154")[0].fly_type, "Terrestrial")  # grasshopper, terrestrial tag
         raw = raw.model_copy(update={"title": "Foam Hopper", "fly_type": ["terrestrial"]})
-        self.assertEqual(Normalizer(VOCAB, MAPS).clean(raw).fly_type, "Dry")
+        self.assertEqual(Normalizer(VOCAB, MAPS).clean(raw).fly_type, "Terrestrial")
+        raw = raw.model_copy(update={"title": "Foam Thing", "fly_type": ["beetle"]})
+        self.assertEqual(Normalizer(VOCAB, MAPS).clean(raw).fly_type, "Terrestrial")
+
+    def test_a_type_tag_beats_terrestrial(self):
+        raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing",
+                        fly_type=["dry", "terrestrial"], lines=[{"part": "Body", "text": "dubbing"}])
+        c = Normalizer(VOCAB, MAPS).clean(raw)
+        self.assertEqual((c.fly_type, c.imitations), ("Dry", ["Terrestrial"]))
+
+    def test_euro_nymph(self):
+        n = Normalizer(VOCAB, MAPS)
+        base = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing",
+                         lines=[{"part": "Body", "text": "dubbing"}])
+        self.assertEqual(n.clean(base.model_copy(update={"fly_type": ["euro-nymphing"]})).fly_type, "Euro Nymph")
+        self.assertEqual(n.clean(base.model_copy(update={"title": "Pink Perdigon"})).fly_type, "Euro Nymph")
+        self.assertEqual(n.clean(base.model_copy(update={"title": "Frenchie"})).fly_type, "Euro Nymph")
+        # a plain nymph tag stays Nymph
+        self.assertEqual(n.clean(base.model_copy(update={"fly_type": ["nymph"]})).fly_type, "Nymph")
+
+    def test_new_imitation_tags(self):
+        raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing",
+                        fly_type=["streamer"], imitates=["crab", "sow-bug", "mouse", "shrimp", "frog", "flesh"],
+                        lines=[{"part": "Body", "text": "dubbing"}])
+        n = Normalizer(VOCAB, MAPS)
+        c = n.clean(raw)
+        self.assertEqual(c.imitations, ["Crab", "Sowbug", "Mouse", "Shrimp", "Frog", "Flesh"])
+        self.assertFalse(review(n.review, "tag"))
+
+    def test_spinner_and_cripple_words(self):
+        n = Normalizer(VOCAB, MAPS)
+        base = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Rusty Spinner",
+                         lines=[{"part": "Body", "text": "dubbing"}])
+        self.assertEqual(n.clean(base).fly_type, "Dry")
+        self.assertEqual(n.clean(base.model_copy(update={"title": "Pmd Cripple"})).fly_type, "Emerger")
+
+    def test_migration_adds_every_new_lookup(self):
+        mig = (ROOT / "sql" / "03_add_fly_types.sql").read_text(encoding="utf-8")
+        for name in ("Foam", "Euro Nymph", "Terrestrial"):
+            self.assertIn(name, VOCAB.fly_types)
+            self.assertIn(f"'{name}'", mig)
+        for name in ("Shrimp", "Crab", "Sowbug", "Frog", "Mouse", "Flesh"):
+            self.assertIn(name.lower(), VOCAB.imitations)
+            self.assertIn(f"'{name}'", mig)
 
     def test_no_type_anywhere_is_still_skipped(self):
         raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Mystery Bug",

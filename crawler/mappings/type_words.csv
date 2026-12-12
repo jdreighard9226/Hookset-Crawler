@@ -4,7 +4,8 @@ word,fly_type
 # Kept short on purpose: 'egg' and 'salmon' are left out because titles like
 # 'Egg Sucking Leech' and 'Salmon Fly' would land on the wrong type.
 # 'foam' isn't here on purpose: Foam is checked last (see normalize._infer_type),
-# so 'Foam Hopper' tagged terrestrial stays Dry.
+# so 'Foam Hopper' is Terrestrial from the word 'hopper'.
+# 'ant' isn't here because a short title word like that misfires too easily. Tags still map it.
 dry fly,Dry
 dry,Dry
 emerger,Emerger
@@ -15,3 +16,12 @@ nymph,Nymph
 scud,Nymph
 streamer,Streamer
 popper,Topwater
+euro nymph,Euro Nymph
+jig nymph,Euro Nymph
+perdigon,Euro Nymph
+hopper,Terrestrial
+grasshopper,Terrestrial
+beetle,Terrestrial
+cricket,Terrestrial
+spinner,Dry
+cripple,Emerger

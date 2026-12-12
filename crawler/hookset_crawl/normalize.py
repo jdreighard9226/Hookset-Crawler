@@ -234,7 +234,7 @@ class Normalizer:
 
         In order: the known pattern's type (pattern_names.csv), a type word in the title,
         a type word on the Hook line ('size 12 dry fly', 'scud 14'), a tag's
-        type_if_none (tags.csv: terrestrial -> Dry), then Foam when the title says
+        type_if_none (tags.csv: terrestrial -> Terrestrial), then Foam when the title says
         foam or a recipe line's material is foam. Word and foam matches go to the review CSV.
         """
         if self._known_type:
@@ -250,7 +250,7 @@ class Normalizer:
         if self._tag_type_if_none:
             return self._tag_type_if_none
         # Foam is named for a material, so it comes last: a foam hopper tagged
-        # 'terrestrial' is already Dry above.
+        # 'terrestrial' is already Terrestrial above.
         if "Foam" in self.vocab.fly_types:
             if re.search(r"(?i)\bfoam\b", raw.title):
                 self._log("fly_type", f"title: {raw.title}", "no type tag; set to Foam from the word 'foam': check it")

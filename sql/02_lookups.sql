@@ -8,9 +8,11 @@
 BEGIN;
 
 -- ---------------------------------------------------------
--- Fly types: the 8 from the plan's Decisions, plus Foam (Dec 12: JD said the list
--- can grow to cover every main type). Foam is named for its material, so the
--- crawler only uses it when nothing on the page names another type.
+-- Fly types: the 8 from the plan's Decisions, plus Foam, Euro Nymph and Terrestrial
+-- (Dec 12: JD asked for every main type). One type per pattern, by how the fly is
+-- fished. What it imitates goes in imitation tags, and salt vs fresh in pattern.water.
+-- Foam is named for its material, so the crawler only uses it when nothing on the
+-- page names another type.
 -- ---------------------------------------------------------
 INSERT INTO fly_type (name, slug, image) VALUES
     ('Dry',                 'dry',                 'dry.png'),
@@ -21,7 +23,9 @@ INSERT INTO fly_type (name, slug, image) VALUES
     ('Topwater',            'topwater',            'topwater.png'),
     ('Egg & Worm',          'egg-worm',            'egg-worm.png'),
     ('Salmon & Steelhead',  'salmon-steelhead',    'salmon-steelhead.png'),
-    ('Foam',                'foam',                'foam.png');
+    ('Foam',                'foam',                'foam.png'),
+    ('Euro Nymph',          'euro-nymph',          'euro-nymph.png'),
+    ('Terrestrial',         'terrestrial',         'terrestrial.png');
 
 -- ---------------------------------------------------------
 -- Fly parts, in rough tying order. The plan listed 11; I added Tag, Butt,
@@ -90,7 +94,13 @@ INSERT INTO imitation (name, slug) VALUES
     ('Terrestrial', 'terrestrial'),
     ('Egg',         'egg'),
     ('Worm',        'worm'),
-    ('Attractor',   'attractor');
+    ('Attractor',   'attractor'),
+    ('Shrimp',      'shrimp'),
+    ('Crab',        'crab'),
+    ('Sowbug',      'sowbug'),
+    ('Frog',        'frog'),
+    ('Mouse',       'mouse'),
+    ('Flesh',       'flesh');
 
 -- ---------------------------------------------------------
 -- Hook brands: the 16 makers in Woolly Bug's hook database

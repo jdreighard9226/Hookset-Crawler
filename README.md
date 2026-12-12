@@ -9,8 +9,8 @@ Built from the plan doc "Hookset flies database plan" (rev 43).
 | Path | What it is |
 |---|---|
 | `sql/01_schema.sql` | The plan's DDL, unchanged |
-| `sql/02_lookups.sql` | Hand-seeded lookups: 9 fly types (the plan's 8 plus Foam), 18 parts, 37 hook sizes, 15 material categories, 8 hook styles, 14 imitations, 16 hook brands, 4 sources, 80 colors |
-| `sql/03_add_foam_type.sql` | Adds the Foam type to a database built before it was in 02_lookups.sql. Safe to rerun |
+| `sql/02_lookups.sql` | Hand-seeded lookups: 11 fly types (the plan's 8 plus Foam, Euro Nymph and Terrestrial), 18 parts, 37 hook sizes, 15 material categories, 8 hook styles, 20 imitations, 16 hook brands, 4 sources, 80 colors |
+| `sql/03_add_fly_types.sql` | Adds the Dec 12 fly types (Foam, Euro Nymph, Terrestrial) and imitations (Shrimp, Crab, Sowbug, Frog, Mouse, Flesh) to a database built before they were in 02_lookups.sql. Safe to rerun |
 | `sql/90_coverage.sql` | The plan's coverage checks, plus a list of likely base patterns |
 | `crawler/` | The Python pipeline (see below) |
 
@@ -116,8 +116,9 @@ Nothing is fetched twice.
   rest of the title is in `pattern_names.csv`. Otherwise the title stays whole
   ('Tan Alpaca'), with a review row so you can add the base name.
 - With no type tag, the type comes from (in order) `pattern_names.csv`, a type word in
-  the title, a type word on the Hook line, a tag's `type_if_none` (terrestrial -> Dry),
+  the title, a type word on the Hook line, a tag's `type_if_none` (terrestrial -> Terrestrial),
   then Foam if the title or a recipe material says foam. Word and foam matches get a review row.
+  A type tag always wins, so a page tagged both 'dry' and 'terrestrial' is Dry.
 - A Thread line is always thread; text that isn't a known color goes to its notes.
   A material with a `component` in `materials.csv` goes on that part whatever the label
   says (FAOL's form has no Legs or Rib line, so 'rubber legs' is under Hackle).
