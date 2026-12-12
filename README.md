@@ -90,8 +90,11 @@ crawler/
     normalize.py    RawRecipe -> CleanRecipe; never invents a value, logs to review instead
     load.py         writes load_<source>.sql (one transaction) and runs it with psql
   mappings/         hand-edited CSVs: colors, materials, parts, tags, hook brands,
-                    modifiers, styles, known pattern names, Wikipedia infobox fields
-  tests/            offline parser tests
+                    modifiers, styles, known pattern names, Wikipedia infobox fields,
+                    placeholders ('none', 'match body'), descriptors ('soft'),
+                    type words ('scud', 'emerger') and hook filler words ('aberdeen')
+  tests/            offline parser tests; test_faol_first_run.py uses lines from the
+                    first real FAOL run (tests/fixtures/faol_first_run.jsonl)
 ```
 
 Each run writes to `crawler/out/`: the page cache (`raw/`), `fetch_log.csv`, `parsed_<source>.jsonl`,
@@ -108,11 +111,20 @@ Nothing is fetched twice.
 - A recipe with no mappable fly type is skipped (fly_type_id is NOT NULL). A recipe line with
   an unmapped material is skipped (material_id is NOT NULL). Both are logged.
 - Leading words in `styles.csv` (Parachute, Comparadun ...) start a new pattern, per the plan.
+- A title's color only becomes the variant when the source states the color (V1) or the
+  rest of the title is in `pattern_names.csv`. Otherwise the title stays whole
+  ('Tan Alpaca'), with a review row so you can add the base name.
+- With no type tag, the type comes from (in order) `pattern_names.csv`, a type word in
+  the title, a type word on the Hook line, then a tag's `type_if_none` (terrestrial -> Dry).
+  Word matches get a review row.
+- A Thread line is always thread; text that isn't a known color goes to its notes.
+  A material with a `component` in `materials.csv` goes on that part whatever the label
+  says (FAOL's form has no Legs or Rib line, so 'rubber legs' is under Hackle).
 
 ## Not verified yet
 
-- FAOL and Wikipedia parsers were written against Discourse's standard JSON and a generic
-  infobox, then tested only on made-up pages in `tests/`. Expect the first real run to need
-  changes in `components.csv`, `tags.csv`, `wikipedia_fields.csv` and possibly the template
-  name (`--wiki-template`).
+- FAOL was first run for real on 20 topics (Dec 12, 2026); `tests/test_faol_first_run.py`
+  covers what that run showed. Two topics had no 'Label: value' lines and still fail.
+- The Wikipedia parser has only seen made-up pages in `tests/`. Expect its first real run
+  to need changes in `wikipedia_fields.csv` and possibly the template name (`--wiki-template`).
 - The hook table is empty (hook crawl isn't built), so every recipe hook goes to review.

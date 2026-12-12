@@ -1,0 +1,15 @@
+raw,action
+# Recipe values that aren't a material.
+# skip: the line is dropped with no review row ('Tail: none'). A skip word also
+#       matches as the first word ('none or you may add tag end').
+# note: the line is kept as a note on that part ('Thread: match body').
+none,skip
+non,skip
+na,skip
+n/a,skip
+nil,skip
+optional,skip
+match body,note
+math body,note
+same as body,note
+to match body,note

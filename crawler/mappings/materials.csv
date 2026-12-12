@@ -1,6 +1,9 @@
-raw,material,category,is_synthetic
+raw,material,category,is_synthetic,component
 # Raw material text (after the color and spec are peeled off) -> generic material.
 # The crawler never invents a material: anything not here goes to the review CSV.
+# component (optional): the part this material always goes on, whatever the label says.
+#   FAOL's post form has no Legs or Rib line, so members put 'rubber legs' and
+#   'flash rib' under Hackle.
 thread,Thread,Thread,true
 uni-thread,Thread,Thread,true
 uni thread,Thread,Thread,true
@@ -26,10 +29,10 @@ bead,Bead,Bead,false
 glass bead,Glass bead,Bead,false
 cone,Cone head,Bead,false
 cone head,Cone head,Bead,false
-dumbbell eyes,Dumbbell eyes,Eyes,false
-lead eyes,Dumbbell eyes,Eyes,false
-bead chain eyes,Bead chain eyes,Eyes,false
-bead chain,Bead chain eyes,Eyes,false
+dumbbell eyes,Dumbbell eyes,Eyes,false,Eyes
+lead eyes,Dumbbell eyes,Eyes,false,Eyes
+bead chain eyes,Bead chain eyes,Eyes,false,Eyes
+bead chain,Bead chain eyes,Eyes,false,Eyes
 elk hair,Elk hair,Hair,false
 elk,Elk hair,Hair,false
 cow elk,Elk hair,Hair,false
@@ -112,7 +115,25 @@ flash,Flash,Flash,true
 pearl tinsel,Pearl tinsel,Flash,true
 thin skin,Thin skin,Synthetic fiber,true
 scud back,Scud back,Synthetic fiber,true
-rubber legs,Rubber legs,Legs,true
-round rubber,Rubber legs,Legs,true
-sili legs,Silicone legs,Legs,true
-silicone legs,Silicone legs,Legs,true
+rubber legs,Rubber legs,Legs,true,Legs
+round rubber,Rubber legs,Legs,true,Legs
+sili legs,Silicone legs,Legs,true,Legs
+silicone legs,Silicone legs,Legs,true,Legs
+# Added from the first FAOL run (Dec 2026)
+pheasant tail barbs,Pheasant tail fibers,Feather,false
+pt barbs,Pheasant tail fibers,Feather,false
+pt fibers,Pheasant tail fibers,Feather,false
+biots,Biots,Feather,false
+biot,Biots,Feather,false
+turkey tail,Turkey tail,Feather,false
+duck body feather,Duck body feather,Feather,false
+alpaca,Alpaca,Fur,false
+alpaca roving,Alpaca,Fur,false
+bear hair,Bear hair,Hair,false
+bear fur,Bear hair,Hair,false
+bear hair roots,Bear hair,Hair,false
+bear fur roots,Bear hair,Hair,false
+congo hair,Congo hair,Synthetic fiber,true
+floss,Floss,Thread,true
+eyelash yarn,Eyelash yarn,Chenille & Yarn,true
+flash rib,Flash,Flash,true,Rib

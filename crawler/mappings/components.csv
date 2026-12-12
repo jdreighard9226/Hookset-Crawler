@@ -17,6 +17,10 @@ fly type,@skip
 species,@skip
 note,@skip
 notes,@skip
+# FAOL's post form asks for these. They describe where and when to fish it, not a fly part.
+target species,@skip
+water type,@skip
+season,@skip
 thread,Thread
 tying thread,Thread
 bead,Bead

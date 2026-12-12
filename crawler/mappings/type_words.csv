@@ -1,0 +1,15 @@
+word,fly_type
+# Words in a title or on a 'Hook:' line that name a fly type. Used only when the
+# page's tags don't give one, and the review CSV says which word was used.
+# Kept short on purpose: 'egg' and 'salmon' are left out because titles like
+# 'Egg Sucking Leech' and 'Salmon Fly' would land on the wrong type.
+dry fly,Dry
+dry,Dry
+emerger,Emerger
+wet fly,Wet
+wet,Wet
+soft hackle,Wet
+nymph,Nymph
+scud,Nymph
+streamer,Streamer
+popper,Topwater
