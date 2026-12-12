@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Crawler output: page cache, logs, review CSVs and generated SQL
+out/
+crawler/out/
+
+# Archives and local env
+*.tar.gz
+.env
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
