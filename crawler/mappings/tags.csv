@@ -27,6 +27,7 @@ salmon fly,fly_type,Salmon & Steelhead
 freshwater,water,Fresh
 saltwater,water,Salt
 pond,water,Fresh
+foam,ignore,,Foam
 caddis,imitation,Caddis
 mayfly,imitation,Mayfly
 stonefly,imitation,Stonefly

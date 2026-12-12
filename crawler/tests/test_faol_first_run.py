@@ -104,10 +104,28 @@ class FlyTypeTests(unittest.TestCase):
         c, _ = clean("63107")                       # Panfish Pat's Rubber Leg, pond only
         self.assertEqual((c.pattern_name, c.variant_name, c.fly_type), ("Pat's Rubber Legs", "Panfish", "Nymph"))
 
+    def test_foam_title_is_foam(self):
+        c, rows = clean("63109")                    # foam flies: no tags, 'foam' in the title
+        self.assertEqual(c.fly_type, "Foam")
+        self.assertTrue(any(r.field == "fly_type" and "Foam" in r.reason for r in rows))
+
+    def test_foam_material_is_foam_only_as_a_last_resort(self):
+        raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing",
+                        lines=[{"part": "Body", "text": "black foam"}])
+        c = Normalizer(VOCAB, MAPS).clean(raw)
+        self.assertEqual(c.fly_type, "Foam")
+        # a type from anything else wins: foam bodies on these stay as they were
+        self.assertEqual(clean("63178")[0].fly_type, "Topwater")   # Gnarly Beast, bass-bug tag
+        self.assertEqual(clean("63154")[0].fly_type, "Dry")        # grasshopper, terrestrial tag
+        raw = raw.model_copy(update={"title": "Foam Hopper", "fly_type": ["terrestrial"]})
+        self.assertEqual(Normalizer(VOCAB, MAPS).clean(raw).fly_type, "Dry")
+
     def test_no_type_anywhere_is_still_skipped(self):
-        c, rows = clean("63109")                    # foam flies: no tags, nothing in title or hook
-        self.assertIsNone(c)
-        self.assertIn(("fly_type", "(none)"), review(rows))
+        raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Mystery Bug",
+                        lines=[{"part": "Body", "text": "dubbing"}])
+        n = Normalizer(VOCAB, MAPS)
+        self.assertIsNone(n.clean(raw))
+        self.assertIn(("fly_type", "(none)"), review(n.review))
 
 
 class LineTests(unittest.TestCase):

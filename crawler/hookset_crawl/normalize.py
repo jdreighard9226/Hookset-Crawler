@@ -233,8 +233,9 @@ class Normalizer:
         """When no tag names a fly type, look for one the page or the mapping files do state.
 
         In order: the known pattern's type (pattern_names.csv), a type word in the title,
-        a type word on the Hook line ('size 12 dry fly', 'scud 14'), then a tag's
-        type_if_none (tags.csv: terrestrial -> Dry). Word matches go to the review CSV.
+        a type word on the Hook line ('size 12 dry fly', 'scud 14'), a tag's
+        type_if_none (tags.csv: terrestrial -> Dry), then Foam when the title says
+        foam or a recipe line's material is foam. Word and foam matches go to the review CSV.
         """
         if self._known_type:
             return self._known_type
@@ -246,7 +247,21 @@ class Normalizer:
                     self._log("fly_type", f"{where}: {text}",
                               f"no type tag; set to {fly_type} from the word '{word}': check it")
                     return fly_type
-        return self._tag_type_if_none
+        if self._tag_type_if_none:
+            return self._tag_type_if_none
+        # Foam is named for a material, so it comes last: a foam hopper tagged
+        # 'terrestrial' is already Dry above.
+        if "Foam" in self.vocab.fly_types:
+            if re.search(r"(?i)\bfoam\b", raw.title):
+                self._log("fly_type", f"title: {raw.title}", "no type tag; set to Foam from the word 'foam': check it")
+                return "Foam"
+            for line in raw.lines:
+                m = self._map_text(line.text, ending=False)
+                if m.material is not None and m.material.category == "Foam":
+                    self._log("fly_type", f"{line.part}: {line.text}",
+                              "no type tag; set to Foam from a foam material: check it")
+                    return "Foam"
+        return None
 
     def _type_word(self, text: str) -> str | None:
         padded = " " + re.sub(r"[^a-z0-9' ]+", " ", key(text)) + " "

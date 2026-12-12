@@ -3,6 +3,8 @@ word,fly_type
 # page's tags don't give one, and the review CSV says which word was used.
 # Kept short on purpose: 'egg' and 'salmon' are left out because titles like
 # 'Egg Sucking Leech' and 'Salmon Fly' would land on the wrong type.
+# 'foam' isn't here on purpose: Foam is checked last (see normalize._infer_type),
+# so 'Foam Hopper' tagged terrestrial stays Dry.
 dry fly,Dry
 dry,Dry
 emerger,Emerger

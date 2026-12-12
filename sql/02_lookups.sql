@@ -8,7 +8,9 @@
 BEGIN;
 
 -- ---------------------------------------------------------
--- Fly types: the 8 from the plan's Decisions
+-- Fly types: the 8 from the plan's Decisions, plus Foam (Dec 12: JD said the list
+-- can grow to cover every main type). Foam is named for its material, so the
+-- crawler only uses it when nothing on the page names another type.
 -- ---------------------------------------------------------
 INSERT INTO fly_type (name, slug, image) VALUES
     ('Dry',                 'dry',                 'dry.png'),
@@ -18,7 +20,8 @@ INSERT INTO fly_type (name, slug, image) VALUES
     ('Streamer',            'streamer',            'streamer.png'),
     ('Topwater',            'topwater',            'topwater.png'),
     ('Egg & Worm',          'egg-worm',            'egg-worm.png'),
-    ('Salmon & Steelhead',  'salmon-steelhead',    'salmon-steelhead.png');
+    ('Salmon & Steelhead',  'salmon-steelhead',    'salmon-steelhead.png'),
+    ('Foam',                'foam',                'foam.png');
 
 -- ---------------------------------------------------------
 -- Fly parts, in rough tying order. The plan listed 11; I added Tag, Butt,
