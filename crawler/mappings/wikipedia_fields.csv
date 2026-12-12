@@ -1,0 +1,20 @@
+field,target
+# Infobox keys -> what they mean. Unverified against the live template; a key not
+# listed here goes through as a fly part and shows up in the review CSV.
+name,@skip
+image,@skip
+image_size,@skip
+caption,@skip
+type,@type
+imitates,@imitates
+creator,@originator
+originator,@originator
+year,@year
+othernames,@aliases
+other names,@aliases
+aka,@aliases
+sizes,@typical_sizes
+size,@typical_sizes
+hook,@hook
+hooks,@hook
+typical hooks,@hook
