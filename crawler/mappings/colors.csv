@@ -1,0 +1,19 @@
+raw,color
+# Synonyms and spellings that mean a color already in the color table.
+# Exact color names (Olive, Light Olive ...) need no line here.
+chart,Chartreuse
+fl chartreuse,Fl. Chartreuse
+fluorescent chartreuse,Fl. Chartreuse
+fl. orange,Fl. Orange
+fluorescent orange,Fl. Orange
+fl orange,Fl. Orange
+fluorescent pink,Fl. Pink
+fluorescent green,Fl. Green
+fluorescent yellow,Fl. Yellow
+fluorescent red,Fl. Red
+grey,Gray
+dark grey,Dark Gray
+light grey,Light Gray
+rusty,Rust
+olive brown,Olive Brown
+brown olive,Brown Olive

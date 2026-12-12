@@ -1,0 +1,118 @@
+raw,material,category,is_synthetic
+# Raw material text (after the color and spec are peeled off) -> generic material.
+# The crawler never invents a material: anything not here goes to the review CSV.
+thread,Thread,Thread,true
+uni-thread,Thread,Thread,true
+uni thread,Thread,Thread,true
+danville,Thread,Thread,true
+utc,Thread,Thread,true
+flat waxed nylon,Flat waxed nylon,Thread,true
+copper wire,Copper wire,Wire,false
+copper,Copper wire,Wire,false
+gold wire,Gold wire,Wire,false
+silver wire,Silver wire,Wire,false
+wire,Wire,Wire,false
+ultra wire,Wire,Wire,false
+lead wire,Lead wire,Wire,false
+lead-free wire,Lead-free wire,Wire,false
+lead free wire,Lead-free wire,Wire,false
+tinsel,Flat tinsel,Tinsel,true
+flat tinsel,Flat tinsel,Tinsel,true
+oval tinsel,Oval tinsel,Tinsel,true
+mylar tinsel,Flat tinsel,Tinsel,true
+tungsten bead,Tungsten bead,Bead,false
+brass bead,Brass bead,Bead,false
+bead,Bead,Bead,false
+glass bead,Glass bead,Bead,false
+cone,Cone head,Bead,false
+cone head,Cone head,Bead,false
+dumbbell eyes,Dumbbell eyes,Eyes,false
+lead eyes,Dumbbell eyes,Eyes,false
+bead chain eyes,Bead chain eyes,Eyes,false
+bead chain,Bead chain eyes,Eyes,false
+elk hair,Elk hair,Hair,false
+elk,Elk hair,Hair,false
+cow elk,Elk hair,Hair,false
+bull elk,Elk hair,Hair,false
+deer hair,Deer hair,Hair,false
+deer,Deer hair,Hair,false
+deer body hair,Deer hair,Hair,false
+moose,Moose hair,Hair,false
+moose hair,Moose hair,Hair,false
+moose mane,Moose hair,Hair,false
+calf tail,Calf tail,Hair,false
+calftail,Calf tail,Hair,false
+calf body hair,Calf body hair,Hair,false
+bucktail,Bucktail,Hair,false
+squirrel tail,Squirrel tail,Hair,false
+rabbit strip,Rabbit strip,Fur,false
+zonker strip,Rabbit strip,Fur,false
+rabbit,Rabbit fur,Fur,false
+rabbit fur,Rabbit fur,Fur,false
+hare's ear,Hare's ear dubbing,Dubbing,false
+hares ear,Hare's ear dubbing,Dubbing,false
+hare's ear dubbing,Hare's ear dubbing,Dubbing,false
+hare's mask,Hare's ear dubbing,Dubbing,false
+dubbing,Dubbing,Dubbing,false
+superfine dubbing,Superfine dubbing,Dubbing,true
+superfine,Superfine dubbing,Dubbing,true
+antron dubbing,Antron dubbing,Dubbing,true
+ice dub,Ice dub,Dubbing,true
+squirrel dubbing,Squirrel dubbing,Dubbing,false
+fur dubbing,Fur dubbing,Dubbing,false
+muskrat,Muskrat fur,Fur,false
+beaver,Beaver fur,Fur,false
+peacock herl,Peacock herl,Feather,false
+peacock,Peacock herl,Feather,false
+herl,Peacock herl,Feather,false
+ostrich herl,Ostrich herl,Feather,false
+pheasant tail,Pheasant tail fibers,Feather,false
+pheasant tail fibers,Pheasant tail fibers,Feather,false
+marabou,Marabou,Feather,false
+cdc,CDC,Feather,false
+hackle,Rooster hackle,Feather,false
+rooster hackle,Rooster hackle,Feather,false
+dry fly hackle,Rooster hackle,Feather,false
+saddle hackle,Saddle hackle,Feather,false
+saddle,Saddle hackle,Feather,false
+neck hackle,Rooster hackle,Feather,false
+hen hackle,Hen hackle,Feather,false
+hen,Hen hackle,Feather,false
+partridge,Partridge,Feather,false
+partridge hackle,Partridge,Feather,false
+mallard flank,Mallard flank,Feather,false
+wood duck,Wood duck flank,Feather,false
+wood duck flank,Wood duck flank,Feather,false
+goose biots,Goose biots,Feather,false
+goose biot,Goose biots,Feather,false
+turkey,Turkey quill,Feather,false
+turkey quill,Turkey quill,Feather,false
+duck quill,Duck quill,Feather,false
+golden pheasant tippets,Golden pheasant tippets,Feather,false
+golden pheasant tippet,Golden pheasant tippets,Feather,false
+chenille,Chenille,Chenille & Yarn,true
+cactus chenille,Cactus chenille,Chenille & Yarn,true
+estaz,Cactus chenille,Chenille & Yarn,true
+yarn,Yarn,Chenille & Yarn,true
+glo bug yarn,Egg yarn,Chenille & Yarn,true
+egg yarn,Egg yarn,Chenille & Yarn,true
+antron,Antron yarn,Synthetic fiber,true
+antron yarn,Antron yarn,Synthetic fiber,true
+z-lon,Z-Lon,Synthetic fiber,true
+zelon,Z-Lon,Synthetic fiber,true
+poly yarn,Poly yarn,Synthetic fiber,true
+craft fur,Craft fur,Synthetic fiber,true
+ep fiber,EP fiber,Synthetic fiber,true
+foam,Foam,Foam,true
+closed cell foam,Foam,Foam,true
+flashabou,Flashabou,Flash,true
+krystal flash,Krystal Flash,Flash,true
+crystal flash,Krystal Flash,Flash,true
+flash,Flash,Flash,true
+pearl tinsel,Pearl tinsel,Flash,true
+thin skin,Thin skin,Synthetic fiber,true
+scud back,Scud back,Synthetic fiber,true
+rubber legs,Rubber legs,Legs,true
+round rubber,Rubber legs,Legs,true
+sili legs,Silicone legs,Legs,true
+silicone legs,Silicone legs,Legs,true

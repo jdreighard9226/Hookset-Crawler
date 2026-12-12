@@ -1,0 +1,54 @@
+raw,component
+# Recipe labels -> fly part. @hook, @size, @originator and @skip are not parts:
+# they move the line to that field, or drop it.
+hook,@hook
+hooks,@hook
+size,@size
+sizes,@size
+hook size,@size
+originator,@originator
+created by,@originator
+designer,@originator
+tied by,@skip
+pattern by,@originator
+difficulty,@skip
+type,@skip
+fly type,@skip
+species,@skip
+note,@skip
+notes,@skip
+thread,Thread
+tying thread,Thread
+bead,Bead
+beadhead,Bead
+bead head,Bead
+cone,Bead
+weight,Weight
+underbody,Weight
+eyes,Eyes
+tag,Tag
+tail,Tail
+tails,Tail
+butt,Butt
+rib,Rib
+ribbing,Rib
+body,Body
+abdomen,Body
+back,Overbody
+shellback,Overbody
+overbody,Overbody
+wing case,Wing case
+wingcase,Wing case
+thorax,Thorax
+legs,Legs
+wing,Wing
+wings,Wing
+underwing,Wing
+overwing,Wing
+post,Wing
+hackle,Hackle
+collar,Collar
+throat,Collar
+beard,Collar
+antennae,Antennae
+head,Head

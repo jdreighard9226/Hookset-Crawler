@@ -1,0 +1,37 @@
+raw,kind,value
+# Source tags -> fly type, water or imitation. kind is fly_type, water, imitation or ignore.
+dry,fly_type,Dry
+dry fly,fly_type,Dry
+dry-fly,fly_type,Dry
+dries,fly_type,Dry
+emerger,fly_type,Emerger
+emergers,fly_type,Emerger
+wet,fly_type,Wet
+wet fly,fly_type,Wet
+wet-fly,fly_type,Wet
+soft hackle,fly_type,Wet
+nymph,fly_type,Nymph
+nymphs,fly_type,Nymph
+streamer,fly_type,Streamer
+streamers,fly_type,Streamer
+popper,fly_type,Topwater
+topwater,fly_type,Topwater
+egg,fly_type,Egg & Worm
+salmon,fly_type,Salmon & Steelhead
+steelhead,fly_type,Salmon & Steelhead
+salmon fly,fly_type,Salmon & Steelhead
+freshwater,water,Fresh
+saltwater,water,Salt
+caddis,imitation,Caddis
+mayfly,imitation,Mayfly
+stonefly,imitation,Stonefly
+midge,imitation,Midge
+terrestrial,imitation,Terrestrial
+attractor,imitation,Attractor
+baitfish,imitation,Baitfish
+leech,imitation,Leech
+beginner,ignore,
+intermediate,ignore,
+advanced,ignore,
+trout,ignore,
+bass,ignore,
