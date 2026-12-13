@@ -9,6 +9,7 @@ title goes through faol.split_title here, the same as a rerun from the cache.
 
 Run from the crawler/ folder:  python -m unittest tests.test_faol_first_run -v
 """
+import copy
 import json
 import re
 import unittest
@@ -17,7 +18,8 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from hookset_crawl.adapters import faol
-from hookset_crawl.mappings import Mappings, Vocab
+from hookset_crawl.load import write_and_load
+from hookset_crawl.mappings import Mappings, Vocab, key
 from hookset_crawl.models import RawRecipe
 from hookset_crawl.normalize import Normalizer
 from hookset_crawl.text import hook_sizes, label_lines, title_case
@@ -45,6 +47,8 @@ def lookup_vocab() -> Vocab:
         material_categories=set(names["material_category"]),
         hooks=set(),                      # the hook table starts empty
         sources=set(names["source"]),
+        target_fish=low("target_fish"),
+        style_tags=low("style_tag"),
     )
 
 
@@ -64,8 +68,14 @@ def load_fixture() -> dict[str, RawRecipe]:
 RAWS = load_fixture()
 
 
-def clean(topic_id: str):
-    n = Normalizer(VOCAB, MAPS)
+# Most tests check how a page's lines map, so they load every fixture page, casual
+# or not (as if each title were in casual_ok.csv). CasualTests use the real MAPS.
+MAPS_ALL = copy.deepcopy(MAPS)
+MAPS_ALL.casual_ok |= {key(r.title) for r in RAWS.values()}
+
+
+def clean(topic_id: str, maps=MAPS_ALL):
+    n = Normalizer(VOCAB, maps)
     return n.clean(RAWS[topic_id]), n.review
 
 
@@ -104,29 +114,57 @@ class FlyTypeTests(unittest.TestCase):
         c, _ = clean("63107")                       # Panfish Pat's Rubber Leg, pond only
         self.assertEqual((c.pattern_name, c.variant_name, c.fly_type), ("Pat's Rubber Legs", "Panfish", "Nymph"))
 
-    def test_foam_title_is_foam(self):
+    def test_foam_is_a_style_tag_not_a_type(self):
+        self.assertNotIn("Foam", VOCAB.fly_types)
         c, rows = clean("63109")                    # foam flies: no tags, 'foam' in the title
-        self.assertEqual(c.fly_type, "Foam")
-        self.assertTrue(any(r.field == "fly_type" and "Foam" in r.reason for r in rows))
+        self.assertEqual((c.fly_type, c.style_tags), ("Topwater", ["Foam"]))
+        self.assertTrue(any(r.field == "fly_type" and "foam fly set to Topwater" in r.reason for r in rows))
 
-    def test_foam_material_is_foam_only_as_a_last_resort(self):
+    def test_foam_material_gives_the_foam_tag(self):
         raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing",
                         lines=[{"part": "Body", "text": "black foam"}])
         c = Normalizer(VOCAB, MAPS).clean(raw)
-        self.assertEqual(c.fly_type, "Foam")
-        # a type from anything else wins: foam bodies on these stay as they were
-        self.assertEqual(clean("63178")[0].fly_type, "Topwater")   # Gnarly Beast, bass-bug tag
-        self.assertEqual(clean("63154")[0].fly_type, "Terrestrial")  # grasshopper, terrestrial tag
+        self.assertEqual((c.fly_type, c.style_tags), ("Topwater", ["Foam"]))
+        # any other type wins; the foam tag is still there
+        c = clean("63178")[0]                                       # Gnarly Beast, bass-bug tag
+        self.assertEqual((c.fly_type, c.style_tags), ("Topwater", ["Foam"]))
+        self.assertEqual(clean("63154")[0].style_tags, ["Foam"])   # grasshopper with a foam body
         raw = raw.model_copy(update={"title": "Foam Hopper", "fly_type": ["terrestrial"]})
-        self.assertEqual(Normalizer(VOCAB, MAPS).clean(raw).fly_type, "Terrestrial")
-        raw = raw.model_copy(update={"title": "Foam Thing", "fly_type": ["beetle"]})
-        self.assertEqual(Normalizer(VOCAB, MAPS).clean(raw).fly_type, "Terrestrial")
+        c = Normalizer(VOCAB, MAPS).clean(raw)
+        self.assertEqual((c.fly_type, c.style_tags), ("Terrestrial", ["Foam"]))
 
-    def test_a_type_tag_beats_terrestrial(self):
+    def test_terrestrial_beats_dry_and_dry_is_kept(self):
         raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing",
                         fly_type=["dry", "terrestrial"], lines=[{"part": "Body", "text": "dubbing"}])
         c = Normalizer(VOCAB, MAPS).clean(raw)
-        self.assertEqual((c.fly_type, c.imitations), ("Dry", ["Terrestrial"]))
+        self.assertEqual((c.fly_type, c.other_types, c.imitations), ("Terrestrial", ["Dry"], ["Terrestrial"]))
+        # a known pattern or a title word counts too
+        raw = raw.model_copy(update={"fly_type": ["dry-fly"], "title": "Dave's Hopper"})
+        c = Normalizer(VOCAB, MAPS).clean(raw)
+        self.assertEqual((c.fly_type, c.other_types), ("Terrestrial", ["Dry"]))
+        raw = raw.model_copy(update={"title": "Pink Hopper"})
+        n = Normalizer(VOCAB, MAPS)
+        c = n.clean(raw)
+        self.assertEqual((c.fly_type, c.other_types), ("Terrestrial", ["Dry"]))
+        self.assertTrue(any(r.field == "fly_type" and "hopper" in r.reason for r in n.review))
+
+    def test_two_type_tags_keep_both(self):
+        raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing",
+                        fly_type=["emerger", "dry-fly"], lines=[{"part": "Body", "text": "dubbing"}])
+        c = Normalizer(VOCAB, MAPS).clean(raw)
+        self.assertEqual((c.fly_type, c.other_types), ("Emerger", ["Dry"]))
+
+    def test_default_types_for_mouse_crayfish_and_flesh(self):
+        n = Normalizer(VOCAB, MAPS)
+        base = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing",
+                         lines=[{"part": "Body", "text": "dubbing"}])
+        for tag, want in (("mouse", "Topwater"), ("crayfish", "Streamer"), ("flesh", "Streamer")):
+            self.assertEqual(n.clean(base.model_copy(update={"imitates": [tag]})).fly_type, want)
+        self.assertEqual(n.clean(base.model_copy(update={"title": "Deer Hair Mouse"})).fly_type, "Topwater")
+        self.assertEqual(n.clean(base.model_copy(update={"title": "Crawfish Thing"})).fly_type, "Streamer")
+        # a type tag on the page wins over the default
+        c = n.clean(base.model_copy(update={"imitates": ["mouse"], "fly_type": ["streamer"]}))
+        self.assertEqual(c.fly_type, "Streamer")
 
     def test_euro_nymph(self):
         n = Normalizer(VOCAB, MAPS)
@@ -154,9 +192,15 @@ class FlyTypeTests(unittest.TestCase):
         self.assertEqual(n.clean(base).fly_type, "Dry")
         self.assertEqual(n.clean(base.model_copy(update={"title": "Pmd Cripple"})).fly_type, "Emerger")
 
-    def test_migration_adds_every_new_lookup(self):
-        mig = (ROOT / "sql" / "03_add_fly_types.sql").read_text(encoding="utf-8")
-        for name in ("Foam", "Euro Nymph", "Terrestrial"):
+    def test_upgrade_script_adds_every_new_lookup(self):
+        mig = (ROOT / "sql" / "03_upgrade_existing_db.sql").read_text(encoding="utf-8")
+        for table in ("target_fish", "pattern_target_fish", "pattern_fly_type", "style_tag", "pattern_style_tag"):
+            self.assertIn(f"CREATE TABLE IF NOT EXISTS {table} ", mig)
+        for name in VOCAB.target_fish.values():
+            self.assertIn(f"'{name}'", mig)
+        for name in VOCAB.style_tags.values():
+            self.assertIn(f"'{name}'", mig)
+        for name in ("Euro Nymph", "Terrestrial"):
             self.assertIn(name, VOCAB.fly_types)
             self.assertIn(f"'{name}'", mig)
         for name in ("Shrimp", "Crab", "Sowbug", "Frog", "Mouse", "Flesh"):
@@ -169,6 +213,58 @@ class FlyTypeTests(unittest.TestCase):
         n = Normalizer(VOCAB, MAPS)
         self.assertIsNone(n.clean(raw))
         self.assertIn(("fly_type", "(none)"), review(n.review))
+
+
+class FishTests(unittest.TestCase):
+    def test_target_species_line(self):
+        c, rows = clean("63102")                    # Panfish Bitch Creeks, 'Target species: panfish, s'
+        self.assertEqual(c.target_fish, ["Panfish"])
+        self.assertFalse(review(rows, "target_fish"))
+        self.assertEqual(clean("63144")[0].target_fish, ["Trout"])   # Goat Parchment, 'Trout'
+
+    def test_fish_words_and_tags(self):
+        n = Normalizer(VOCAB, MAPS)
+        raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing",
+                        fly_type=["nymph", "trout", "steelhead"],
+                        lines=[{"part": "Target species", "text": "Hope crappie, bluegill and smallies"},
+                               {"part": "Body", "text": "dubbing"}])
+        c = n.clean(raw)
+        self.assertEqual(c.target_fish, ["Trout", "Steelhead", "Bass", "Panfish"])
+        self.assertEqual((c.fly_type, c.other_types), ("Nymph", ["Salmon & Steelhead"]))
+        self.assertFalse(review(n.review, "tag"))
+
+    def test_unknown_fish_is_reviewed(self):
+        n = Normalizer(VOCAB, MAPS)
+        raw = RawRecipe(source="Fly Anglers Online", source_ref="x", title="Pond Thing", fly_type=["nymph"],
+                        lines=[{"part": "Target species", "text": "gar"}, {"part": "Body", "text": "dubbing"}])
+        self.assertEqual(n.clean(raw).target_fish, [])
+        self.assertIn(("target_fish", "gar"), review(n.review))
+
+
+class CasualTests(unittest.TestCase):
+    # the fixture's casual pages; the full run also flags 'Single material flies' and
+    # 'Panfish experiments (from last fly I posted)'
+    CASUAL = {"Fly Tying with Black Bear Fur", "Another small one", "panfish fly", "foam flies", "small yellow"}
+
+    def test_casual_posts_are_held_back_and_flagged(self):
+        held = set()
+        for tid, raw in RAWS.items():
+            n = Normalizer(VOCAB, MAPS)
+            c = n.clean(raw)
+            if c is None:
+                self.assertTrue(review(n.review, "casual"), raw.title)
+                held.add(raw.title)
+        self.assertEqual({t.split(" (")[0] for t in held}, self.CASUAL)
+
+    def test_real_names_are_not_casual(self):
+        for tid, raw in RAWS.items():
+            if raw.title.split(" (")[0] not in self.CASUAL:
+                self.assertIsNotNone(Normalizer(VOCAB, MAPS).clean(raw), raw.title)
+
+    def test_casual_ok_loads_it(self):
+        maps = copy.deepcopy(MAPS)
+        maps.casual_ok.add("small yellow")
+        self.assertIsNotNone(clean("63098", maps)[0])
 
 
 class LineTests(unittest.TestCase):
@@ -317,3 +413,22 @@ class AdapterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LoadTests(unittest.TestCase):
+    def test_rerun_replaces_the_pages_own_rows_once_per_page(self):
+        import tempfile
+        c1 = clean("63067")[0]                                   # Tan Caddis
+        c2 = c1.model_copy(update={"variant_name": "Olive", "variant_slug": "olive"})   # same page again
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "load.sql"
+            write_and_load([c1, c2], path, None)
+            sql = path.read_text(encoding="utf-8")
+        ref = c1.source_ref.replace("'", "''")
+        for table in ("pattern_imitation", "pattern_target_fish", "pattern_fly_type", "pattern_style_tag"):
+            self.assertEqual(sql.count(f"DELETE FROM {table} WHERE source_id = "), 1, table)
+        self.assertIn(f"source_ref = '{ref}';", sql)
+        # each variant clears its own lines once
+        self.assertEqual(sql.count("DELETE FROM recipe_line WHERE variant_id = "), 2)
+        self.assertIn("fly_type_id  = CASE WHEN pattern.source_id = EXCLUDED.source_id", sql)
+        self.assertIn("INSERT INTO pattern_target_fish", sql)

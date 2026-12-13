@@ -8,12 +8,11 @@
 BEGIN;
 
 -- ---------------------------------------------------------
--- Fly types: the 8 from the plan's Decisions, plus Foam, Euro Nymph and Terrestrial
--- (Dec 12: JD asked for every main type). One type per pattern, by how the fly is
--- fished. What it imitates goes in imitation tags, and salt vs fresh in pattern.water.
--- Foam is named for its material, so the crawler only uses it when nothing on the
--- page names another type.
--- ---------------------------------------------------------
+-- Fly types: the 8 from the plan's Decisions, plus Euro Nymph and Terrestrial
+-- (Dec 12: JD asked for every main type). One main type per pattern, by how the fly
+-- is fished; pattern_fly_type holds any others a page names. What it imitates goes
+-- in imitation tags, the fish in target_fish, salt vs fresh in pattern.water, and how
+-- it's built (Foam, Tube) in style_tag.
 INSERT INTO fly_type (name, slug, image) VALUES
     ('Dry',                 'dry',                 'dry.png'),
     ('Emerger',             'emerger',             'emerger.png'),
@@ -23,7 +22,6 @@ INSERT INTO fly_type (name, slug, image) VALUES
     ('Topwater',            'topwater',            'topwater.png'),
     ('Egg & Worm',          'egg-worm',            'egg-worm.png'),
     ('Salmon & Steelhead',  'salmon-steelhead',    'salmon-steelhead.png'),
-    ('Foam',                'foam',                'foam.png'),
     ('Euro Nymph',          'euro-nymph',          'euro-nymph.png'),
     ('Terrestrial',         'terrestrial',         'terrestrial.png');
 
@@ -101,6 +99,38 @@ INSERT INTO imitation (name, slug) VALUES
     ('Frog',        'frog'),
     ('Mouse',       'mouse'),
     ('Flesh',       'flesh');
+
+-- ---------------------------------------------------------
+-- Style tags: how a fly is built, when that isn't its type (Dec 13: Foam moved here
+-- from the fly types; JD named Spey, Intruder and Tube as styles, not types)
+-- ---------------------------------------------------------
+INSERT INTO style_tag (name, slug) VALUES
+    ('Foam',     'foam'),
+    ('Tube',     'tube'),
+    ('Spey',     'spey'),
+    ('Intruder', 'intruder');
+
+-- ---------------------------------------------------------
+-- Target fish: who eats the fly (Dec 13: JD wanted this as its own tag, not a fly type)
+-- ---------------------------------------------------------
+INSERT INTO target_fish (name, slug) VALUES
+    ('Trout',        'trout'),
+    ('Grayling',     'grayling'),
+    ('Whitefish',    'whitefish'),
+    ('Steelhead',    'steelhead'),
+    ('Salmon',       'salmon'),
+    ('Bass',         'bass'),
+    ('Panfish',      'panfish'),
+    ('Pike',         'pike'),
+    ('Musky',        'musky'),
+    ('Carp',         'carp'),
+    ('Striped Bass', 'striped-bass'),
+    ('Bonefish',     'bonefish'),
+    ('Tarpon',       'tarpon'),
+    ('Permit',       'permit'),
+    ('Redfish',      'redfish'),
+    ('Snook',        'snook'),
+    ('Bluefish',     'bluefish');
 
 -- ---------------------------------------------------------
 -- Hook brands: the 16 makers in Woolly Bug's hook database

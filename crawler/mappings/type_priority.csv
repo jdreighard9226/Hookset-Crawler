@@ -1,0 +1,4 @@
+more_specific,less_specific
+# When a page names both types, the more specific one is the main type and the
+# other is kept as a second type (Dec 13: JD's pick, Terrestrial over Dry).
+Terrestrial,Dry

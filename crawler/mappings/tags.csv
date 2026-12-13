@@ -1,5 +1,6 @@
 raw,kind,value,type_if_none
-# Source tags -> fly type, water or imitation. kind is fly_type, water, imitation or ignore.
+# Source tags -> fly type, water, imitation or style tag. kind is fly_type, water, imitation, style or ignore.
+# Fish names ('trout', 'bass') are in target_fish.csv, not here.
 # A tag with a hyphen also matches with a space ('bass-bug' finds 'bass bug').
 # type_if_none: the fly type to use when nothing else on the page names one.
 #   The review CSV says when it was used, so you can check it.
@@ -27,7 +28,11 @@ salmon fly,fly_type,Salmon & Steelhead
 freshwater,water,Fresh
 saltwater,water,Salt
 pond,water,Fresh
-foam,ignore,,Foam
+foam,style,Foam
+tube,style,Tube
+tube fly,style,Tube
+spey,style,Spey
+intruder,style,Intruder
 caddis,imitation,Caddis
 mayfly,imitation,Mayfly
 stonefly,imitation,Stonefly
@@ -51,9 +56,11 @@ crab,imitation,Crab
 sowbug,imitation,Sowbug
 sow bug,imitation,Sowbug
 frog,imitation,Frog
-mouse,imitation,Mouse
-flesh,imitation,Flesh
-crayfish,imitation,Crayfish
+mouse,imitation,Mouse,Topwater
+flesh,imitation,Flesh,Streamer
+flesh fly,imitation,Flesh,Streamer
+crayfish,imitation,Crayfish,Streamer
+crawfish,imitation,Crayfish,Streamer
 damselfly,imitation,Damselfly
 dragonfly,imitation,Dragonfly
 worm,fly_type,Egg & Worm
@@ -63,5 +70,3 @@ leech,imitation,Leech
 beginner,ignore,
 intermediate,ignore,
 advanced,ignore,
-trout,ignore,
-bass,ignore,

@@ -28,6 +28,8 @@ class Vocab:
     material_categories: set[str]
     hooks: set[tuple[str, str]]       # (brand, model) rows already in the hook table
     sources: set[str]
+    target_fish: dict[str, str] = field(default_factory=dict)
+    style_tags: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_db(cls, psql: list[str]) -> "Vocab":
@@ -47,6 +49,8 @@ class Vocab:
             material_categories=set(col("SELECT name FROM material_category")),
             hooks=hooks,
             sources=set(col("SELECT name FROM source")),
+            target_fish={_key(n): n for n in col("SELECT name FROM target_fish")},
+            style_tags={_key(n): n for n in col("SELECT name FROM style_tag")},
         )
 
 
@@ -75,6 +79,11 @@ class Mappings:
     descriptors: set[str] = field(default_factory=set)              # 'soft', 'rough'
     type_words: dict[str, str] = field(default_factory=dict)        # 'scud' -> 'Nymph'
     hook_words: set[str] = field(default_factory=set)               # 'aberdeen', 'size'
+    target_fish: dict[str, str] = field(default_factory=dict)       # 'bluegill' -> 'Panfish'
+    type_over: dict[str, list[str]] = field(default_factory=dict)   # 'Dry' -> ['Terrestrial']
+    casual_phrases: set[str] = field(default_factory=set)           # 'another', 'fly tying'
+    casual_generic: set[str] = field(default_factory=set)           # 'fly', 'small', 'panfish'
+    casual_ok: set[str] = field(default_factory=set)                # titles to load anyway
 
     @classmethod
     def load(cls, folder: Path) -> "Mappings":
@@ -107,6 +116,13 @@ class Mappings:
         for row in _optional(folder / "type_words.csv"):
             m.type_words[_key(row["word"])] = row["fly_type"].strip()
         m.hook_words = {_key(r["word"]) for r in _optional(folder / "hook_words.csv")}
+        for row in _optional(folder / "target_fish.csv"):
+            m.target_fish[_key(row["raw"])] = row["target_fish"].strip()
+        for row in _optional(folder / "type_priority.csv"):
+            m.type_over.setdefault(row["less_specific"].strip(), []).append(row["more_specific"].strip())
+        for row in _optional(folder / "casual_words.csv"):
+            (m.casual_phrases if row["kind"].strip() == "phrase" else m.casual_generic).add(_key(row["word"]))
+        m.casual_ok = {_key(r["title"]) for r in _optional(folder / "casual_ok.csv")}
         return m
 
 

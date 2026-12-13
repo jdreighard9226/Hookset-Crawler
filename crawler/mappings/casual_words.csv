@@ -1,0 +1,32 @@
+word,kind
+# Casual forum posts aren't one fly pattern ('Fly Tying with Black Bear Fur',
+# 'Another small one'). They're held back from the load and listed in the review
+# CSV for you to look at (Dec 13: JD's pick, flag them).
+# phrase: any title with these words is casual.
+# generic: a title made only of these words and colors is casual ('small yellow').
+# A known pattern name (pattern_names.csv) is never casual. To load a flagged title,
+# add it to casual_ok.csv.
+another,phrase
+experiment,phrase
+experiments,phrase
+fly tying,phrase
+tying with,phrase
+how to,phrase
+my,phrase
+question,phrase
+help,phrase
+flies,phrase
+fly,generic
+one,generic
+small,generic
+little,generic
+big,generic
+new,generic
+simple,generic
+quick,generic
+easy,generic
+panfish,generic
+trout,generic
+bass,generic
+pond,generic
+foam,generic

@@ -3,7 +3,8 @@
 The one rule: never invent a value. If a color, material, part, hook or tag
 doesn't map, that piece is left out of the clean record and a ReviewRow says why.
 A recipe with no fly type can't be loaded at all (pattern.fly_type_id is NOT NULL),
-so it is dropped whole and logged.
+so it is dropped whole and logged. So is a casual post that isn't one fly pattern
+(casual_words.csv): it's held back and flagged for review.
 """
 from __future__ import annotations
 
@@ -42,13 +43,21 @@ class Normalizer:
         if not pattern_name:
             self._log("parse", raw.title, "title is only color or modifier words")
             return None
+        if self._casual(raw.title):
+            return None
 
         fly_type, water, imitations = self._tags(raw)
+        self._styles_from_page(raw)
         if fly_type is None:
             fly_type = self._infer_type(raw, pattern_name)
         if fly_type is None:
             self._log("fly_type", "; ".join(raw.fly_type) or "(none)", "no fly type mapped, recipe skipped")
             return None
+        fly_type, passed_over = self._more_specific(fly_type, raw)
+        other_types = []
+        for t in self._tag_types + ([passed_over] if passed_over else []):
+            if t != fly_type and t not in other_types:
+                other_types.append(t)
 
         colors = self._colors(raw.colors) if raw.colors else self._colors_from_words(variant_words)
         sizes = self._sizes(raw.sizes, "size")
@@ -64,8 +73,11 @@ class Normalizer:
             variant_name=variant_name,
             variant_slug=slugify(variant_name),
             fly_type=fly_type,
+            other_types=other_types,
             water=water,
             imitations=imitations,
+            target_fish=self._fish(raw),
+            style_tags=self._styles,
             originator=(raw.originator or None),
             year=_year(raw.year),
             aliases=[a for a in raw.aliases if key(a) != key(pattern_name)],
@@ -105,6 +117,8 @@ class Normalizer:
                 raw.sizes.append(line.text)
             elif target == "@originator":
                 raw.originator = raw.originator or line.text
+            elif target == "@fish":
+                raw.target_fish.append(line.text)
             elif target == "@skip":
                 continue
             else:
@@ -122,6 +136,7 @@ class Normalizer:
         title = title_case(title)                                    # 'tan alpaca' -> 'Tan Alpaca'
         words = title.split()
         self._known_type = None
+        self._known_name = None
 
         # 1. A known pattern name at the end of the title wins (mappings/pattern_names.csv).
         #    A plural title matches too: 'Panfish Bitch Creeks'.
@@ -131,6 +146,7 @@ class Normalizer:
             if known is None and tail.endswith("s"):
                 known = self.maps.pattern_names.get(tail[:-1])
             if known:
+                self._known_name = known
                 self._known_type = self.maps.pattern_types.get(known)
                 return self._style_check(words[:k], known)
 
@@ -196,46 +212,112 @@ class Normalizer:
         return 0
 
     def _tags(self, raw: RawRecipe):
-        fly_type, water, imitations = None, "Fresh", []
+        """Tags -> (main type, water, imitations). Also sets, for the steps after it:
+        _tag_types (every type a tag names, in order), _tag_types_if_none (the default
+        types of tags like 'terrestrial' or 'mouse'), _styles and _tag_fish."""
+        water, imitations = "Fresh", []
         waters = set()
-        self._tag_type_if_none = None
+        self._tag_types, self._tag_types_if_none = [], []
+        self._styles, self._tag_fish = [], []
         for tag in raw.fly_type + raw.water + raw.imitates:
             k = key(tag)
             hit = self.maps.tags.get(k)
             if hit is None and "-" in k:                 # FAOL tags are slugs: 'bass-bug', 'wet-fly'
                 hit = self.maps.tags.get(k.replace("-", " "))
                 k = k.replace("-", " ") if hit else k
-            if hit is not None and self._tag_type_if_none is None and k in self.maps.tag_type_if_none:
-                self._tag_type_if_none = self.maps.tag_type_if_none[k]
+            fish = self.maps.target_fish.get(k) or self.maps.target_fish.get(k.replace("-", " "))
+            if fish:
+                self._add_fish(fish, tag)
+            if hit is not None and k in self.maps.tag_type_if_none:
+                self._tag_types_if_none.append(self.maps.tag_type_if_none[k])
             if hit is None:
                 # a type name written exactly as our lookup spells it needs no mapping line
                 if tag in self.vocab.fly_types:
                     hit = ("fly_type", tag)
                 elif key(tag) in self.vocab.imitations:
                     hit = ("imitation", self.vocab.imitations[key(tag)])
+                elif fish:
+                    continue
                 else:
                     self._log("tag", tag, "tag not in mappings/tags.csv")
                     continue
             kind, value = hit
-            if kind == "fly_type" and fly_type is None:
-                fly_type = value
+            if kind == "fly_type" and value not in self._tag_types:
+                self._tag_types.append(value)
             elif kind == "water":
                 waters.add(value)
             elif kind == "imitation" and value not in imitations:
                 imitations.append(value)
+            elif kind == "style":
+                self._add_style(value, tag)
         if waters == {"Salt"}:
             water = "Salt"
         elif len(waters) > 1:
             water = "Both"
-        return fly_type, water, imitations
+        return (self._tag_types[0] if self._tag_types else None), water, imitations
+
+    def _add_style(self, name: str, raw_value: str) -> None:
+        if key(name) not in self.vocab.style_tags:
+            self._log("style_tag", raw_value, f"style tag {name!r} isn't in the style_tag table")
+        elif self.vocab.style_tags[key(name)] not in self._styles:
+            self._styles.append(self.vocab.style_tags[key(name)])
+
+    def _add_fish(self, name: str, raw_value: str) -> None:
+        if key(name) not in self.vocab.target_fish:
+            self._log("target_fish", raw_value, f"fish {name!r} isn't in the target_fish table")
+        elif self.vocab.target_fish[key(name)] not in self._tag_fish:
+            self._tag_fish.append(self.vocab.target_fish[key(name)])
+
+    def _styles_from_page(self, raw: RawRecipe) -> None:
+        """Foam: from the word 'foam' in the title or a foam material on a recipe line."""
+        if "foam" not in self.vocab.style_tags:
+            return
+        if re.search(r"(?i)\bfoam\b", raw.title):
+            self._add_style("Foam", raw.title)
+            return
+        for line in raw.lines:
+            m = self._map_text(line.text, ending=False)
+            if m.material is not None and m.material.category == "Foam":
+                self._add_style("Foam", line.text)
+                return
+
+    def _fish(self, raw: RawRecipe) -> list[str]:
+        """Tag fish, then the fish named on 'Target species:' lines ('trout, bluegill')."""
+        names = sorted(self.maps.target_fish, key=len, reverse=True)
+        for text in raw.target_fish:
+            padded = " " + re.sub(r"[^a-z0-9' ]+", " ", key(text)) + " "
+            found = False
+            for name in names:
+                if f" {name} " in padded:
+                    self._add_fish(self.maps.target_fish[name], text)
+                    padded = padded.replace(f" {name} ", "  ")
+                    found = True
+            if not found:
+                self._log("target_fish", text, "no fish in mappings/target_fish.csv on this line")
+        return self._tag_fish
+
+    def _casual(self, title: str) -> bool:
+        """A casual forum post, not one fly pattern: held back and flagged for review."""
+        if self._known_name or key(title) in self.maps.casual_ok:
+            return False
+        words = re.sub(r"[^a-z0-9' ]+", " ", key(title)).split()
+        padded = " " + " ".join(words) + " "
+        phrase = next((p for p in self.maps.casual_phrases if f" {p} " in padded), None)
+        generic = bool(words) and all(w in self.maps.casual_generic or self._color(w) for w in words)
+        if phrase or generic:
+            why = f"the word '{phrase}'" if phrase else "only general words and colors"
+            self._log("casual", title, f"looks like a casual post, not one fly pattern ({why}): held back. "
+                                       "To load it, add the title to mappings/casual_ok.csv")
+            return True
+        return False
 
     def _infer_type(self, raw: RawRecipe, pattern_name: str) -> str | None:
         """When no tag names a fly type, look for one the page or the mapping files do state.
 
         In order: the known pattern's type (pattern_names.csv), a type word in the title,
         a type word on the Hook line ('size 12 dry fly', 'scud 14'), a tag's
-        type_if_none (tags.csv: terrestrial -> Terrestrial), then Foam when the title says
-        foam or a recipe line's material is foam. Word and foam matches go to the review CSV.
+        type_if_none (tags.csv: terrestrial -> Terrestrial, mouse -> Topwater), then
+        Topwater for a foam fly. Word and foam matches go to the review CSV.
         """
         if self._known_type:
             return self._known_type
@@ -247,21 +329,28 @@ class Normalizer:
                     self._log("fly_type", f"{where}: {text}",
                               f"no type tag; set to {fly_type} from the word '{word}': check it")
                     return fly_type
-        if self._tag_type_if_none:
-            return self._tag_type_if_none
-        # Foam is named for a material, so it comes last: a foam hopper tagged
-        # 'terrestrial' is already Terrestrial above.
-        if "Foam" in self.vocab.fly_types:
-            if re.search(r"(?i)\bfoam\b", raw.title):
-                self._log("fly_type", f"title: {raw.title}", "no type tag; set to Foam from the word 'foam': check it")
-                return "Foam"
-            for line in raw.lines:
-                m = self._map_text(line.text, ending=False)
-                if m.material is not None and m.material.category == "Foam":
-                    self._log("fly_type", f"{line.part}: {line.text}",
-                              "no type tag; set to Foam from a foam material: check it")
-                    return "Foam"
+        if self._tag_types_if_none:
+            return self._tag_types_if_none[0]
+        # A foam fly with nothing else to go on floats: Topwater, flagged for review.
+        if "Foam" in self._styles and "Topwater" in self.vocab.fly_types:
+            self._log("fly_type", raw.title, "no type on the page; foam fly set to Topwater: check it")
+            return "Topwater"
         return None
+
+    def _more_specific(self, fly_type: str, raw: RawRecipe) -> tuple[str, str | None]:
+        """type_priority.csv: when the page also names a more specific type, that one wins
+        and the first is kept as a second type. Dry + terrestrial -> Terrestrial, Dry."""
+        for better in self.maps.type_over.get(fly_type, []):
+            if better not in self.vocab.fly_types:
+                continue
+            if better in self._tag_types or better in self._tag_types_if_none or self._known_type == better:
+                return better, fly_type
+            word = self._type_word(raw.title)
+            if word and self.maps.type_words[word] == better:
+                self._log("fly_type", f"title: {raw.title}",
+                          f"{fly_type} by tag, {better} from the word '{word}': set to {better}, check it")
+                return better, fly_type
+        return fly_type, None
 
     def _type_word(self, text: str) -> str | None:
         padded = " " + re.sub(r"[^a-z0-9' ]+", " ", key(text)) + " "

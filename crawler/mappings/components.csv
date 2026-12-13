@@ -1,5 +1,5 @@
 raw,component
-# Recipe labels -> fly part. @hook, @size, @originator and @skip are not parts:
+# Recipe labels -> fly part. @hook, @size, @originator, @fish and @skip are not parts:
 # they move the line to that field, or drop it.
 hook,@hook
 hooks,@hook
@@ -14,11 +14,13 @@ pattern by,@originator
 difficulty,@skip
 type,@skip
 fly type,@skip
-species,@skip
+species,@fish
 note,@skip
 notes,@skip
-# FAOL's post form asks for these. They describe where and when to fish it, not a fly part.
-target species,@skip
+# FAOL's post form asks for these. Water type and season describe where and when to
+# fish it, not a fly part. Target species goes to the target fish tags (target_fish.csv).
+target species,@fish
+target fish,@fish
 water type,@skip
 season,@skip
 thread,Thread

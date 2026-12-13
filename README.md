@@ -9,8 +9,8 @@ Built from the plan doc "Hookset flies database plan" (rev 43).
 | Path | What it is |
 |---|---|
 | `sql/01_schema.sql` | The plan's DDL, unchanged |
-| `sql/02_lookups.sql` | Hand-seeded lookups: 11 fly types (the plan's 8 plus Foam, Euro Nymph and Terrestrial), 18 parts, 37 hook sizes, 15 material categories, 8 hook styles, 20 imitations, 16 hook brands, 4 sources, 80 colors |
-| `sql/03_add_fly_types.sql` | Adds the Dec 12 fly types (Foam, Euro Nymph, Terrestrial) and imitations (Shrimp, Crab, Sowbug, Frog, Mouse, Flesh) to a database built before they were in 02_lookups.sql. Safe to rerun |
+| `sql/02_lookups.sql` | Hand-seeded lookups: 10 fly types (the plan's 8 plus Euro Nymph and Terrestrial), 18 parts, 37 hook sizes, 15 material categories, 8 hook styles, 20 imitations, 17 target fish, 4 style tags (Foam, Tube, Spey, Intruder), 16 hook brands, 4 sources, 80 colors |
+| `sql/03_upgrade_existing_db.sql` | Brings a database built from main's 01 and 02 up to date: new fly types and imitations, the target fish, second type and style tag tables, and page columns on the imitation links. Safe to rerun. A fresh database doesn't need it |
 | `sql/90_coverage.sql` | The plan's coverage checks, plus a list of likely base patterns |
 | `crawler/` | The Python pipeline (see below) |
 
@@ -23,6 +23,8 @@ createdb hookset
 psql -d hookset -f sql/01_schema.sql
 psql -d hookset -f sql/02_lookups.sql
 ```
+
+A database built before Dec 13, 2026 (from main) needs `sql/03_upgrade_existing_db.sql` once.
 
 Then load data with the crawler (below), and check coverage:
 
@@ -93,7 +95,10 @@ crawler/
   mappings/         hand-edited CSVs: colors, materials, parts, tags, hook brands,
                     modifiers, styles, known pattern names, Wikipedia infobox fields,
                     placeholders ('none', 'match body'), descriptors ('soft'),
-                    type words ('scud', 'emerger') and hook filler words ('aberdeen')
+                    type words ('scud', 'emerger'), hook filler words ('aberdeen'),
+                    fish names (target_fish.csv), which type beats which
+                    (type_priority.csv) and the casual post check (casual_words.csv,
+                    casual_ok.csv)
   tests/            offline parser tests; test_faol_first_run.py uses lines from the
                     first real FAOL run (tests/fixtures/faol_first_run.jsonl)
 ```
@@ -106,9 +111,17 @@ Nothing is fetched twice.
 
 ## Rules the loader follows
 
-- Pattern matched by slug; the first source sets type and water; typical size range widens across sources.
+- Pattern matched by slug; the page that created it sets type and water; typical size range widens across sources.
 - Variant matched by pattern + slug. A title with no color or modifier becomes "Original".
 - Sizes merge across sources. Colors, hooks and recipe lines: the first source wins.
+- A rerun of a page replaces what that page gave: its tags (each tag link keeps its page),
+  and the type, water, colors, hooks and recipe lines of the pattern and variant it created.
+  Other pages' tags and values stay. Sizes and aliases still only add.
+- One main type per pattern (`pattern.fly_type_id`). Other types a page's tags name go in
+  `pattern_fly_type`. Imitations, target fish and style tags are link tables too.
+- A casual forum post ('Fly Tying with Black Bear Fur', 'Another small one') isn't loaded:
+  it's listed in the review CSV with field `casual`. `casual_words.csv` decides what counts;
+  add a title to `casual_ok.csv` to load it anyway.
 - A recipe with no mappable fly type is skipped (fly_type_id is NOT NULL). A recipe line with
   an unmapped material is skipped (material_id is NOT NULL). Both are logged.
 - Leading words in `styles.csv` (Parachute, Comparadun ...) start a new pattern, per the plan.
@@ -116,9 +129,13 @@ Nothing is fetched twice.
   rest of the title is in `pattern_names.csv`. Otherwise the title stays whole
   ('Tan Alpaca'), with a review row so you can add the base name.
 - With no type tag, the type comes from (in order) `pattern_names.csv`, a type word in
-  the title, a type word on the Hook line, a tag's `type_if_none` (terrestrial -> Terrestrial),
-  then Foam if the title or a recipe material says foam. Word and foam matches get a review row.
-  A type tag always wins, so a page tagged both 'dry' and 'terrestrial' is Dry.
+  the title, a type word on the Hook line, a tag's `type_if_none` (terrestrial -> Terrestrial,
+  mouse -> Topwater, crayfish and flesh -> Streamer), then Topwater for a foam fly. Word and
+  foam matches get a review row.
+- `type_priority.csv`: Terrestrial beats Dry, so a page tagged both is Terrestrial, with Dry
+  kept as a second type.
+- Foam is a style tag, from a 'foam' tag, the word in the title, or a foam material.
+- Target fish come from fish tags and the 'Target species' line (`target_fish.csv`).
 - A Thread line is always thread; text that isn't a known color goes to its notes.
   A material with a `component` in `materials.csv` goes on that part whatever the label
   says (FAOL's form has no Legs or Rib line, so 'rubber legs' is under Hackle).
