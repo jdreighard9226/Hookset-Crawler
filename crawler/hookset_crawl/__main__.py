@@ -115,6 +115,9 @@ def main(argv=None) -> int:
           f"{len({(c.pattern_slug) for c in clean})} patterns, {len(seen)} variants, {len(dups)} duplicates")
     print("review: distinct problems by field:", dict(Counter(g["field"] for g in review_rows)) or "none",
           "| records affected by field:", dict(by_field) or "none")
+    held = sum(1 for r in norm.review if r.field == "casual")
+    if held:
+        print(f"held back {held} casual posts: see field 'casual' in review_{name}.csv")
     if stopped:
         print("crawl stopped early:", stopped)
     return 0

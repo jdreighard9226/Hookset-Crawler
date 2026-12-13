@@ -1,0 +1,66 @@
+raw,target_fish
+# Fish names in tags and on 'Target species:' lines -> target_fish.name.
+# A name not here goes to the review CSV. Add it here, or add a row to the
+# target_fish table in sql/02_lookups.sql for a new fish.
+trout,Trout
+trouts,Trout
+rainbow,Trout
+rainbows,Trout
+rainbow trout,Trout
+brown trout,Trout
+browns,Trout
+brook trout,Trout
+brookie,Trout
+brookies,Trout
+cutthroat,Trout
+cutthroat trout,Trout
+cutty,Trout
+cutties,Trout
+lake trout,Trout
+bull trout,Trout
+grayling,Grayling
+arctic grayling,Grayling
+whitefish,Whitefish
+steelhead,Steelhead
+salmon,Salmon
+atlantic salmon,Salmon
+chinook,Salmon
+king salmon,Salmon
+coho,Salmon
+silver salmon,Salmon
+sockeye,Salmon
+pink salmon,Salmon
+bass,Bass
+largemouth,Bass
+largemouth bass,Bass
+smallmouth,Bass
+smallmouth bass,Bass
+smallies,Bass
+panfish,Panfish
+bluegill,Panfish
+bluegills,Panfish
+gills,Panfish
+sunfish,Panfish
+crappie,Panfish
+crappies,Panfish
+perch,Panfish
+rock bass,Panfish
+pike,Pike
+northern pike,Pike
+northerns,Pike
+musky,Musky
+muskie,Musky
+muskellunge,Musky
+carp,Carp
+striped bass,Striped Bass
+striper,Striped Bass
+stripers,Striped Bass
+bonefish,Bonefish
+bones,Bonefish
+tarpon,Tarpon
+permit,Permit
+redfish,Redfish
+red drum,Redfish
+reds,Redfish
+snook,Snook
+bluefish,Bluefish

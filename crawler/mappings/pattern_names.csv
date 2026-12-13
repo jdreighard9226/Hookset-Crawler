@@ -1,28 +1,33 @@
-raw,pattern
+raw,pattern,fly_type
 # Known pattern names. The normalizer looks for these at the END of a title first,
 # so 'Copper Copper John' splits into variant 'Copper' + pattern 'Copper John'.
 # A raw value that differs from the pattern is a shortened or alternate name.
 # Style words (styles.csv) in front of a known name still make a new pattern:
 # 'Parachute Blue Wing Olive' stays its own pattern, per the Parachute decision.
-copper john,Copper John
-blue wing olive,Blue Wing Olive
-pale morning dun,Pale Morning Dun
-yellow sally,Yellow Sally
-chubby chernobyl,Chubby Chernobyl
-elk hair caddis,Elk Hair Caddis
-pheasant tail,Pheasant Tail
-humpy,Humpy
-frenchie,Frenchie
-perdigon,Perdigon
-glo bug,Glo Bug
-woolly bugger,Woolly Bugger
-clouser minnow,Clouser Minnow
-zebra midge,Zebra Midge
-royal wulff,Royal Wulff
-sparkle dun,Sparkle Dun
-hare's ear,Hare's Ear
-dave's hopper,Dave's Hopper
-pat's rubber legs,Pat's Rubber Legs
-stimulator,Stimulator
-trophy dungeon,Trophy Dungeon
-wd-40,WD-40
+# A plural title ('Panfish Bitch Creeks') also matches.
+# fly_type (optional): used only when the page's tags name no type. Left blank where
+#   the name is tied as more than one type (Blue Wing Olive, Hare's Ear).
+copper john,Copper John,Nymph
+blue wing olive,Blue Wing Olive,
+pale morning dun,Pale Morning Dun,
+yellow sally,Yellow Sally,
+chubby chernobyl,Chubby Chernobyl,Dry
+elk hair caddis,Elk Hair Caddis,Dry
+pheasant tail,Pheasant Tail,Nymph
+humpy,Humpy,Dry
+frenchie,Frenchie,Euro Nymph
+perdigon,Perdigon,Euro Nymph
+glo bug,Glo Bug,Egg & Worm
+woolly bugger,Woolly Bugger,Streamer
+clouser minnow,Clouser Minnow,Streamer
+zebra midge,Zebra Midge,Nymph
+royal wulff,Royal Wulff,Dry
+sparkle dun,Sparkle Dun,
+hare's ear,Hare's Ear,
+dave's hopper,Dave's Hopper,Terrestrial
+pat's rubber legs,Pat's Rubber Legs,Nymph
+stimulator,Stimulator,Dry
+trophy dungeon,Trophy Dungeon,Streamer
+wd-40,WD-40,
+pat's rubber leg,Pat's Rubber Legs,Nymph
+bitch creek,Bitch Creek,Nymph

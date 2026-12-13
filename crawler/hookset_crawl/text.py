@@ -5,6 +5,9 @@ import re
 import unicodedata
 
 LABEL_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z /&()'-]{1,30}?)\s*[:–—-]\s+(.+?)\s*$")
+LABEL_ONLY = re.compile(r"^\s*([A-Za-z][A-Za-z /&()'-]{1,30}?)\s*:\s*$")
+BULLET = re.compile(r"^\s*(?:[•*·▪◦]|-(?=\s))\s*")
+SMALL_WORDS = {"a", "an", "and", "the", "of", "or", "in", "on", "with", "for", "to", "by", "at"}
 
 
 def slugify(text: str) -> str:
@@ -21,13 +24,57 @@ def label_lines(text: str) -> list[tuple[str, str]]:
         Hook: TMC 100, sizes 12-18
         Thread: Tan 8/0
     Returns [('Hook', 'TMC 100, sizes 12-18'), ('Thread', 'Tan 8/0')].
+
+    A label alone on its line ('Hook:') takes the next non-empty line as its value,
+    which is how a bold label followed by a line break comes out of HTML.
+    Leading bullets ('• Hook: ...', '- Hook: ...') are ignored.
     """
+    lines = [BULLET.sub("", l) for l in text.splitlines()]
     found = []
-    for line in text.splitlines():
-        m = LABEL_LINE.match(line)
+    i = 0
+    while i < len(lines):
+        m = LABEL_LINE.match(lines[i])
         if m:
             found.append((m.group(1).strip(), m.group(2).strip()))
+            i += 1
+            continue
+        m = LABEL_ONLY.match(lines[i])
+        if m:
+            j = i + 1
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if j < len(lines) and not LABEL_LINE.match(lines[j]) and not LABEL_ONLY.match(lines[j]):
+                found.append((m.group(1).strip(), lines[j].strip()))
+                i = j + 1
+                continue
+        i += 1
     return found
+
+
+def title_case(text: str) -> str:
+    """'tan alpaca' -> 'Tan Alpaca', 'TAN CADDIS' -> 'Tan Caddis'.
+
+    Only changes text that is all lower case, all upper case (more than one word),
+    or sentence case ('Another small one'). Anything with a capital after the first letter
+    ('Pat's Rubber Leg', 'CDC Caddis') is left as the source wrote it.
+    """
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return text
+    upper_after_first = any(c.isupper() for c in letters[1:])
+    all_upper = all(c.isupper() for c in letters)
+    if upper_after_first and not all_upper:
+        return text
+    if all_upper and len(text.split()) == 1:      # 'WD-40', 'BWO': a one-word all-caps name is an acronym
+        return text
+    words = text.lower().split()
+    out = []
+    for n, w in enumerate(words):
+        if n and w in SMALL_WORDS:
+            out.append(w)
+        else:
+            out.append("-".join(p[:1].upper() + p[1:] for p in w.split("-")))
+    return " ".join(out)
 
 
 SIZE_TOKEN = re.compile(r"(\d{1,2}/0|\d{1,2})")
@@ -57,6 +104,24 @@ def parse_sizes(text: str) -> list[str] | None:
     return out
 
 
+MIXED_TOKEN = re.compile(r"\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b")   # K14ST, 2X, 3XL, 200R
+LONG_NUMBER = re.compile(r"\b\d{3,}\b")                         # model numbers: 100, 3261, 94845
+
+
+def hook_sizes(text: str) -> list[str] | None:
+    """Sizes stated on a 'Hook:' line, with model numbers and 2X-style ratings taken out first.
+
+    'TMC 100, sizes 12-16' -> ['16', '14', '12']
+    '# 16 TO'              -> ['16']
+    'Nymph 14'             -> ['14']
+    'Mustad 94845'         -> None   (a model number is not a size)
+    'TMC 2487 2X short #18' -> ['18']
+    """
+    text = MIXED_TOKEN.sub(" ", text)
+    text = LONG_NUMBER.sub(" ", text)
+    return parse_sizes(text)
+
+
 def _size_rank(label: str) -> int:
     """Same idea as hook_size.sort_order: bigger number = bigger hook."""
     if "/0" in label:
@@ -78,9 +143,9 @@ def split_material(text: str) -> tuple[str, str | None, str | None]:
     thread size, denier or wire/bead size pulled out of the core text.
     """
     notes = None
-    m = re.search(r"[,(;]", text)
+    m = re.search(r"[,(;…]|\.{2,}", text)
     if m:
-        notes = text[m.start():].strip(" ,;()") or None
+        notes = text[m.start():].strip(" ,;()….") or None
         text = text[:m.start()]
     spec = None
     s = SPEC.search(text)

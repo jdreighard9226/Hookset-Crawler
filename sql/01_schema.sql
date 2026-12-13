@@ -10,7 +10,7 @@ BEGIN;
 
 CREATE TABLE fly_type (
     id      SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name    VARCHAR(30)  NOT NULL UNIQUE,   -- Dry, Emerger, Wet, Nymph, Streamer, Topwater, Egg & Worm, Salmon & Steelhead
+    name    VARCHAR(30)  NOT NULL UNIQUE,   -- Dry, Emerger, Wet, Nymph, Euro Nymph, Streamer, Topwater, Terrestrial ...
     slug    VARCHAR(30)  NOT NULL UNIQUE,
     image   VARCHAR(100) NOT NULL           -- moved here from every fly row
 );
@@ -95,11 +95,63 @@ CREATE TABLE imitation (
     slug    VARCHAR(40) NOT NULL UNIQUE
 );
 
+-- Tag links keep the page that gave them, so two sources can tag one pattern and a
+-- rerun of one page only replaces that page's tags. Read them with DISTINCT.
 CREATE TABLE pattern_imitation (
-    pattern_id    BIGINT   NOT NULL REFERENCES pattern (id) ON DELETE CASCADE,
-    imitation_id  SMALLINT NOT NULL REFERENCES imitation (id),
+    pattern_id      BIGINT       NOT NULL REFERENCES pattern (id) ON DELETE CASCADE,
+    imitation_id    SMALLINT     NOT NULL REFERENCES imitation (id),
+    -- the page that gave this tag: a rerun of that page replaces its own tags only
+    source_id       SMALLINT     NOT NULL REFERENCES source (id),
+    source_ref      VARCHAR(300) NOT NULL DEFAULT '',
 
-    PRIMARY KEY (pattern_id, imitation_id)   -- Woolly Bugger: Leech and Baitfish
+    PRIMARY KEY (pattern_id, imitation_id, source_id, source_ref)   -- Woolly Bugger: Leech and Baitfish
+);
+
+-- The fish a pattern is for. Like imitation, it cuts across fly types: bass get
+-- poppers and streamers. Freshwater vs saltwater stays on pattern.water.
+CREATE TABLE target_fish (
+    id      SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name    VARCHAR(40) NOT NULL UNIQUE,    -- Trout, Bass, Panfish, Pike, Carp, Tarpon
+    slug    VARCHAR(40) NOT NULL UNIQUE
+);
+
+CREATE TABLE pattern_target_fish (
+    pattern_id      BIGINT       NOT NULL REFERENCES pattern (id) ON DELETE CASCADE,
+    target_fish_id  SMALLINT     NOT NULL REFERENCES target_fish (id),
+    -- the page that gave this tag: a rerun of that page replaces its own tags only
+    source_id       SMALLINT     NOT NULL REFERENCES source (id),
+    source_ref      VARCHAR(300) NOT NULL DEFAULT '',
+
+    PRIMARY KEY (pattern_id, target_fish_id, source_id, source_ref)  -- Clouser Minnow: Bass, Striped Bass, Redfish
+);
+
+-- Other fly types a page also names. pattern.fly_type_id stays the one main type;
+-- a page tagged dry and terrestrial is Terrestrial with Dry here. Optional.
+CREATE TABLE pattern_fly_type (
+    pattern_id      BIGINT       NOT NULL REFERENCES pattern (id) ON DELETE CASCADE,
+    fly_type_id     SMALLINT     NOT NULL REFERENCES fly_type (id),
+    -- the page that gave this tag: a rerun of that page replaces its own tags only
+    source_id       SMALLINT     NOT NULL REFERENCES source (id),
+    source_ref      VARCHAR(300) NOT NULL DEFAULT '',
+
+    PRIMARY KEY (pattern_id, fly_type_id, source_id, source_ref)
+);
+
+-- How a fly is built, when that isn't its type: Foam, Tube, Spey, Intruder.
+CREATE TABLE style_tag (
+    id      SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name    VARCHAR(40) NOT NULL UNIQUE,
+    slug    VARCHAR(40) NOT NULL UNIQUE
+);
+
+CREATE TABLE pattern_style_tag (
+    pattern_id      BIGINT       NOT NULL REFERENCES pattern (id) ON DELETE CASCADE,
+    style_tag_id    SMALLINT     NOT NULL REFERENCES style_tag (id),
+    -- the page that gave this tag: a rerun of that page replaces its own tags only
+    source_id       SMALLINT     NOT NULL REFERENCES source (id),
+    source_ref      VARCHAR(300) NOT NULL DEFAULT '',
+
+    PRIMARY KEY (pattern_id, style_tag_id, source_id, source_ref)
 );
 
 CREATE TABLE variant (

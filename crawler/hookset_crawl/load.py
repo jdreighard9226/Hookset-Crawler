@@ -5,11 +5,21 @@ exactly what will hit the database before it does. (The plan names psycopg for
 the real importer; the statements would be the same.)
 
 Match rules, from the plan:
-- pattern by slug          (first source to create it sets type and water)
+- pattern by slug          (the page that created it sets type and water)
 - variant by pattern + slug
 - sizes merge across sources (ON CONFLICT DO NOTHING)
 - colors, hooks and recipe lines: the first source to give them wins;
   a later source never overwrites them
+
+Reruns (Dec 13): a rerun of a page replaces what that page gave, so a fix in the
+mappings shows up in the database instead of piling on top of the old values.
+- pattern type and water: updated when the page is the one that created the pattern
+- tags (imitations, target fish, other types, style tags): each link row keeps the
+  page that gave it; the page's old rows are deleted, then its new ones inserted.
+  Other pages' tags on the same pattern stay.
+- colors, hooks and recipe lines: replaced when the page is the one that created
+  the variant. A later source still never overwrites them.
+- sizes and aliases still only add (no page is stored on them).
 """
 from __future__ import annotations
 
@@ -44,9 +54,23 @@ def size_id(label: str | None) -> str:
     return "NULL" if label is None else f"(SELECT id FROM hook_size WHERE label = {lit(label)})"
 
 
-def recipe_sql(r: CleanRecipe) -> str:
+# (table, id column, lookup table, CleanRecipe field)
+TAG_LINKS = [
+    ("pattern_imitation", "imitation_id", "imitation", "imitations"),
+    ("pattern_target_fish", "target_fish_id", "target_fish", "target_fish"),
+    ("pattern_fly_type", "fly_type_id", "fly_type", "other_types"),
+    ("pattern_style_tag", "style_tag_id", "style_tag", "style_tags"),
+]
+
+
+def recipe_sql(r: CleanRecipe, clear_page: bool = True, clear_variant: bool = True) -> str:
+    """clear_page / clear_variant: delete what this page gave before, the first time
+    this batch writes the page (or the page's variant). write_and_load sets them, so
+    two records from one page don't wipe each other."""
     src = f"(SELECT id FROM source WHERE name = {lit(r.source)})"
+    ref = lit(r.source_ref or "")
     vid = variant_id(r.pattern_slug, r.variant_slug)
+    owner = f"pattern.source_id = EXCLUDED.source_id AND pattern.source_ref IS NOT DISTINCT FROM EXCLUDED.source_ref"
     out = [f"-- {r.pattern_name} / {r.variant_name}   <- {r.source_ref}"]
 
     out.append(
@@ -56,6 +80,9 @@ def recipe_sql(r: CleanRecipe) -> str:
         f"{size_id(r.typical_small)}, {size_id(r.typical_large)}, {lit(r.pattern_name)}, {lit(r.pattern_slug)}, "
         f"{lit(r.originator)}, {lit(r.year)}, {src}, {lit(r.source_ref)})\n"
         "ON CONFLICT (slug) DO UPDATE SET\n"
+        "    -- a rerun of the page that created the pattern can change its type and water\n"
+        f"    fly_type_id  = CASE WHEN {owner} THEN EXCLUDED.fly_type_id ELSE pattern.fly_type_id END,\n"
+        f"    water        = CASE WHEN {owner} THEN EXCLUDED.water ELSE pattern.water END,\n"
         "    originator   = COALESCE(pattern.originator, EXCLUDED.originator),\n"
         "    year_created = COALESCE(pattern.year_created, EXCLUDED.year_created),\n"
         "    -- widen the typical range when another source states a wider one\n"
@@ -68,9 +95,13 @@ def recipe_sql(r: CleanRecipe) -> str:
     for alias in r.aliases:
         out.append(f"INSERT INTO pattern_alias (pattern_id, name) VALUES ({pattern_id(r.pattern_slug)}, {lit(alias)}) "
                    "ON CONFLICT DO NOTHING;")
-    for imitation in r.imitations:
-        out.append(f"INSERT INTO pattern_imitation (pattern_id, imitation_id) VALUES ({pattern_id(r.pattern_slug)}, "
-                   f"(SELECT id FROM imitation WHERE name = {lit(imitation)})) ON CONFLICT DO NOTHING;")
+    for table, col, lookup, attr in TAG_LINKS:
+        if clear_page:
+            out.append(f"DELETE FROM {table} WHERE source_id = {src} AND source_ref = {ref};")
+        for name in getattr(r, attr):
+            out.append(f"INSERT INTO {table} (pattern_id, {col}, source_id, source_ref) "
+                       f"VALUES ({pattern_id(r.pattern_slug)}, (SELECT id FROM {lookup} WHERE name = {lit(name)}), "
+                       f"{src}, {ref}) ON CONFLICT DO NOTHING;")
 
     is_original = r.variant_name == "Original"
     out.append(
@@ -81,6 +112,12 @@ def recipe_sql(r: CleanRecipe) -> str:
         "    tutorial_url = COALESCE(variant.tutorial_url, EXCLUDED.tutorial_url),\n"
         "    updated_at   = now();"
     )
+    if clear_variant:
+        # this page created the variant: its colors, hooks and lines are replaced below
+        mine = (f"EXISTS (SELECT 1 FROM variant WHERE id = {vid} AND source_id = {src} "
+                f"AND source_ref IS NOT DISTINCT FROM {lit(r.source_ref)})")
+        for table in ("variant_color", "variant_hook", "recipe_line"):
+            out.append(f"DELETE FROM {table} WHERE variant_id = {vid} AND {mine};")
     if r.colors:
         values = ", ".join(f"({i}, {lit(c)})" for i, c in enumerate(r.colors, start=1))
         out.append(
@@ -126,8 +163,13 @@ def write_and_load(recipes: list[CleanRecipe], sql_path: Path, psql: list[str] |
     sql_path.parent.mkdir(parents=True, exist_ok=True)
     with sql_path.open("w", encoding="utf-8") as f:
         f.write("-- Generated by hookset_crawl. One transaction for the whole source.\nBEGIN;\n\n")
+        pages, variants = set(), set()
         for r in recipes:
-            f.write(recipe_sql(r) + "\n")
+            page = (r.source, r.source_ref)
+            variant = page + (r.pattern_slug, r.variant_slug)
+            f.write(recipe_sql(r, page not in pages, variant not in variants) + "\n")
+            pages.add(page)
+            variants.add(variant)
         f.write("COMMIT;\n")
     if psql:
         subprocess.run(psql + ["-v", "ON_ERROR_STOP=1", "-q", "-f", str(sql_path)], check=True)

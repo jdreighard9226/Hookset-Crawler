@@ -23,6 +23,7 @@ class RawRecipe(BaseModel):
     fly_type: list[str] = Field(default_factory=list)    # tags or labels that hint at a type
     water: list[str] = Field(default_factory=list)
     imitates: list[str] = Field(default_factory=list)
+    target_fish: list[str] = Field(default_factory=list)  # 'Target species: trout, bluegill'
     originator: str | None = None
     year: str | None = None
     aliases: list[str] = Field(default_factory=list)
@@ -52,9 +53,12 @@ class CleanRecipe(BaseModel):
     pattern_slug: str
     variant_name: str
     variant_slug: str
-    fly_type: str                  # fly_type.name
+    fly_type: str                  # fly_type.name: the one main type
+    other_types: list[str] = Field(default_factory=list)    # other fly types the page names
     water: str = "Fresh"
     imitations: list[str] = Field(default_factory=list)
+    target_fish: list[str] = Field(default_factory=list)    # target_fish.name
+    style_tags: list[str] = Field(default_factory=list)     # style_tag.name: Foam, Tube
     originator: str | None = None
     year: int | None = None
     aliases: list[str] = Field(default_factory=list)

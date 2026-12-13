@@ -1,0 +1,20 @@
+word
+# Words on a 'Hook:' line that aren't a brand or model. With the sizes and the
+# type words, they're taken out before deciding the line named no hook model,
+# so 'size 10 aberdeen' doesn't fill the review CSV.
+hook
+hooks
+size
+sizes
+sz
+aberdeen
+klinkhammer
+klinkhamer
+curved
+jig
+standard
+to
+or
+and
+equivalent
+similar

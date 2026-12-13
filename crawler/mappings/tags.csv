@@ -1,5 +1,9 @@
-raw,kind,value
-# Source tags -> fly type, water or imitation. kind is fly_type, water, imitation or ignore.
+raw,kind,value,type_if_none
+# Source tags -> fly type, water, imitation or style tag. kind is fly_type, water, imitation, style or ignore.
+# Fish names ('trout', 'bass') are in target_fish.csv, not here.
+# A tag with a hyphen also matches with a space ('bass-bug' finds 'bass bug').
+# type_if_none: the fly type to use when nothing else on the page names one.
+#   The review CSV says when it was used, so you can check it.
 dry,fly_type,Dry
 dry fly,fly_type,Dry
 dry-fly,fly_type,Dry
@@ -15,6 +19,7 @@ nymphs,fly_type,Nymph
 streamer,fly_type,Streamer
 streamers,fly_type,Streamer
 popper,fly_type,Topwater
+bass bug,fly_type,Topwater
 topwater,fly_type,Topwater
 egg,fly_type,Egg & Worm
 salmon,fly_type,Salmon & Steelhead
@@ -22,16 +27,46 @@ steelhead,fly_type,Salmon & Steelhead
 salmon fly,fly_type,Salmon & Steelhead
 freshwater,water,Fresh
 saltwater,water,Salt
+pond,water,Fresh
+foam,style,Foam
+tube,style,Tube
+tube fly,style,Tube
+spey,style,Spey
+intruder,style,Intruder
 caddis,imitation,Caddis
 mayfly,imitation,Mayfly
 stonefly,imitation,Stonefly
 midge,imitation,Midge
-terrestrial,imitation,Terrestrial
+terrestrial,imitation,Terrestrial,Terrestrial
+terrestrials,imitation,Terrestrial,Terrestrial
+hopper,imitation,Terrestrial,Terrestrial
+ant,imitation,Terrestrial,Terrestrial
+beetle,imitation,Terrestrial,Terrestrial
+euro nymph,fly_type,Euro Nymph
+euro nymphing,fly_type,Euro Nymph
+euro,fly_type,Euro Nymph
+competition,fly_type,Euro Nymph
+jig nymph,fly_type,Euro Nymph
+perdigon,fly_type,Euro Nymph
+spinner,fly_type,Dry
+cripple,fly_type,Emerger
+scud,imitation,Scud
+shrimp,imitation,Shrimp
+crab,imitation,Crab
+sowbug,imitation,Sowbug
+sow bug,imitation,Sowbug
+frog,imitation,Frog
+mouse,imitation,Mouse,Topwater
+flesh,imitation,Flesh,Streamer
+flesh fly,imitation,Flesh,Streamer
+crayfish,imitation,Crayfish,Streamer
+crawfish,imitation,Crayfish,Streamer
+damselfly,imitation,Damselfly
+dragonfly,imitation,Dragonfly
+worm,fly_type,Egg & Worm
 attractor,imitation,Attractor
 baitfish,imitation,Baitfish
 leech,imitation,Leech
 beginner,ignore,
 intermediate,ignore,
 advanced,ignore,
-trout,ignore,
-bass,ignore,

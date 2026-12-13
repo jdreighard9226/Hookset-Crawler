@@ -31,7 +31,7 @@ VOCAB = Vocab(
 )
 
 FAKE_TOPIC = {
-    "title": "Olive Test Caddis",
+    "title": "Olive Elk Hair Caddis",
     "tags": ["dry-fly", {"name": "caddis"}, "trout"],
     "post_stream": {"posts": [{"cooked": (
         "<p>Some write-up we never keep.</p>"
@@ -81,7 +81,8 @@ class FaolTests(unittest.TestCase):
 
         n = Normalizer(VOCAB, MAPS)
         c = n.clean(raw)
-        self.assertEqual((c.pattern_name, c.variant_name, c.fly_type), ("Test Caddis", "Olive", "Dry"))
+        # the color only splits off because Elk Hair Caddis is in pattern_names.csv
+        self.assertEqual((c.pattern_name, c.variant_name, c.fly_type), ("Elk Hair Caddis", "Olive", "Dry"))
         self.assertEqual(c.imitations, ["Caddis"])
         self.assertEqual(c.colors, ["Olive"])
         self.assertEqual(c.sizes, ["16", "14", "12"])
@@ -89,6 +90,7 @@ class FaolTests(unittest.TestCase):
         parts = {(l.component, l.material, l.color) for l in c.lines}
         self.assertIn(("Body", "Superfine dubbing", "Light Olive"), parts)
         self.assertIn(("Hackle", "Rooster hackle", "Ginger"), parts)
+        self.assertIn(("Thread", "Thread", "Olive"), parts)
         # 'Sparkle' isn't a known part and 'trout' is an ignored tag, so one review row each kind
         self.assertIn(("component", "Sparkle"), {(r.field, r.raw_value) for r in n.review})
 
